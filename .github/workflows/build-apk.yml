@@ -33,4 +33,14 @@ jobs:
       - name: Add Frames - Host + Owner
         run: |
           mkdir -p app/src/main/res/drawable
-          cp Host_frame.png app/src/main/res
+          cp Host_frame.png app/src/main/res/drawable/host_frame.png
+          cp frame_130209.png app/src/main/res/drawable/frame_130209.png
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
