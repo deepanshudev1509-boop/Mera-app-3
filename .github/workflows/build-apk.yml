@@ -19,26 +19,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew || true
-
       - name: Unzip project if zip exists
         run: |
           for z in *.zip; do [ -f "$z" ] && unzip -o "$z" && rm "$z"; done
           for d in */; do if [ -f "$d/gradlew" ]; then cp -r "$d"/* .; fi; done
 
+      - name: Fix gradlew permission
+        run: |
+          find . -name "gradlew" -exec chmod +x {} \;
+          chmod +x gradlew || true
+          ls -lh gradlew
+
       - name: Add Frames - Host + Owner
         run: |
           mkdir -p app/src/main/res/drawable
-          cp Host_frame.png app/src/main/res/drawable/host_frame.png
-          cp frame_130209.png app/src/main/res/drawable/frame_130209.png
-          ls -lh app/src/main/res/drawable/
-
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          cp Host_frame.png app/src/main/res
