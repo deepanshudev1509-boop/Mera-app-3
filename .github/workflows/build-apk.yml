@@ -29,13 +29,10 @@ jobs:
           find . -name "gradlew" -exec chmod +x {} \;
           chmod +x gradlew || true
 
-      - name: Fix Signing - Remove Release Signing
+      - name: Create debug.keystore
         run: |
-          find . -name "build.gradle*" | head -20
-          # Debug ke liye signing hatao, taaki ValidateSigning fail na ho
-          sed -i '/signingConfigs/,/^ *}/d' app/build.gradle || true
-          sed -i 's/signingConfig .*/signingConfig signingConfigs.debug/' app/build.gradle || true
-          cat app/build.gradle | grep -n "signing" || echo "signing removed"
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          ls -lh debug.keystore
 
       - name: Add Frames - Host + Owner
         run: |
@@ -44,7 +41,7 @@ jobs:
           cp frame_130209.png app/src/main/res/drawable/frame_130209.png
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug -x validateSigningDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
