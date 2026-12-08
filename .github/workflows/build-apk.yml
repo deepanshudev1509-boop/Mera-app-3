@@ -13,10 +13,7 @@ jobs:
 
       - name: Unzip project if zip exists
         run: |
-          ls -la
           for z in *.zip; do [ -f "$z" ] && unzip -o "$z" && rm "$z"; done
-          ls -la
-          # agar files ek folder ke andar hai to bahar le aao
           for d in */; do if [ -f "$d/gradlew" ]; then cp -r "$d"/* .; fi; done
           ls -la
 
@@ -25,6 +22,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create debug.keystore
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          ls -lh debug.keystore
 
       - name: Give permission to gradlew
         run: chmod +x gradlew
